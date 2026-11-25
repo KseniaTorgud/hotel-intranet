@@ -3,21 +3,21 @@
 require_once 'db.php';
 session_start();
 
-// Если пользователь УЖЕ вошёл — нечего ему тут делать, отправляем на главную
+// Если пользователь вошёл отправляем на главную
 if (isset($_SESSION['user_id'])) {
     header('Location: index.php');
     exit;
 }
 
-$errors = [];   // сюда складываем ошибки валидации
-$login  = '';   // сюда — введённый логин, чтобы вернуть его в поле после ошибки
+$errors = [];   // ошибки валидации
+$login  = '';   // логин, чтобы вернуть при ошибке
 
-// Обрабатываем форму только если она ОТПРАВЛЕНА (метод POST)
+// Обрабатываем форму только если она метод POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $login    = trim($_POST['login'] ?? '');    // trim — убираем случайные пробелы по краям
-    $password = $_POST['password'] ?? '';       // пароль НЕ трогаем trim'ом — пробел может быть частью пароля
+    $login    = trim($_POST['login'] ?? '');    // trin убирает пробелы по краям
+    $password = $_POST['password'] ?? '';       //пароль
 
-    // --- Валидация на стороне сервера (обязательное требование п. 2.1 ТЗ) ---
+    // --- Валидация на стороне сервера ---
     if ($login === '') {
         $errors[] = 'Введите логин';
     }
@@ -25,10 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Введите пароль';
     }
 
-    // Идём в базу, только если поля заполнены
+    // проверяем заполненность полей
     if (count($errors) === 0) {
-        // Prepared statement: логин подставляется ПАРАМЕТРОМ, а не склейкой строки
-        // — это и есть защита от SQL-инъекций
+        
+        //защита от SQL-инъекций, не указываю напрямую логин
         $stmt = $pdo->prepare(
             'SELECT u.id, u.login, u.password_hash, u.full_name, r.name AS role
              FROM users u
@@ -38,18 +38,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$login]);
         $user = $stmt->fetch();
 
-        // password_verify() сама достаёт соль из хэша и сравнивает — вручную ничего считать не надо
+        // password_verify() для сравнения закодированного пароля
         if ($user && password_verify($password, $user['password_hash'])) {
-            session_regenerate_id(true);          // защита от атаки «фиксация сессии»
+            session_regenerate_id(true);          
             $_SESSION['user_id']   = $user['id'];
             $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['role']      = $user['role'];   // 'admin' или 'employee' — пригодится requireAdmin()
+            $_SESSION['role']      = $user['role'];   // роль admin или employee
             header('Location: index.php');
             exit;
         }
 
-        // ВАЖНО: одно общее сообщение! Нельзя писать «логин верный, а пароль нет» —
-        // так злоумышленник понял бы, что такой логин существует, и стал бы подбирать пароль
         $errors[] = 'Неверный логин или пароль';
     }
 }
@@ -60,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Вход — Интранет гостиницы «Аврора»</title>
-    <!-- Bootstrap из CDN — корпоративный стиль из коробки (п. 2.3 ТЗ) -->
+    <!-- Bootstrap из CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
