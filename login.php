@@ -1,53 +1,43 @@
 <?php
-// login.php — страница входа в систему
+// login.php страница входа
 require_once 'db.php';
 session_start();
 
-// Если пользователь вошёл отправляем на главную
+// если уже был совершен вход перенаправляение на  главную
 if (isset($_SESSION['user_id'])) {
     header('Location: index.php');
     exit;
 }
 
-$errors = [];   // ошибки валидации
-$login  = '';   // логин, чтобы вернуть при ошибке
+$errors = [];
+$login  = '';
 
-// Обрабатываем форму только если она метод POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $login    = trim($_POST['login'] ?? '');    // trin убирает пробелы по краям
-    $password = $_POST['password'] ?? '';       //пароль
+    $login    = trim($_POST['login'] ?? '');
+    $password = $_POST['password'] ?? '';   
 
-    // --- Валидация на стороне сервера ---
-    if ($login === '') {
-        $errors[] = 'Введите логин';
-    }
-    if ($password === '') {
-        $errors[] = 'Введите пароль';
-    }
+    // серверная валидация
+    if ($login === '')    $errors[] = 'Введите логин';
+    if ($password === '') $errors[] = 'Введите пароль';
 
-    // проверяем заполненность полей
     if (count($errors) === 0) {
-        
-        //защита от SQL-инъекций, не указываю напрямую логин
         $stmt = $pdo->prepare(
             'SELECT u.id, u.login, u.password_hash, u.full_name, r.name AS role
-             FROM users u
-             JOIN roles r ON r.id = u.role_id
+             FROM users u JOIN roles r ON r.id = u.role_id
              WHERE u.login = ?'
         );
         $stmt->execute([$login]);
         $user = $stmt->fetch();
 
-        // password_verify() для сравнения закодированного пароля
         if ($user && password_verify($password, $user['password_hash'])) {
-            session_regenerate_id(true);          
+            session_regenerate_id(true);              // защита от фиксации сессии
             $_SESSION['user_id']   = $user['id'];
             $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['role']      = $user['role'];   // роль admin или employee
+            $_SESSION['role']      = $user['role'];
             header('Location: index.php');
             exit;
         }
-
+        // сообщение при неверном пароле ли логине
         $errors[] = 'Неверный логин или пароль';
     }
 }
@@ -57,45 +47,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Вход — Интранет гостиницы «Аврора»</title>
-    <!-- Bootstrap из CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Вход — Интранет «Аврора»</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="bg-light">
-<main class="container">
-    <div class="row justify-content-center mt-5">
-        <div class="col-md-5 col-lg-4">
-            <section class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h1 class="h4 text-center mb-4">Гостиница «Аврора»<br><small class="text-muted">Вход в интранет</small></h1>
+<body>
 
-                    <?php if (count($errors) > 0): ?>
-                        <div class="alert alert-danger">
-                            <?php foreach ($errors as $error): ?>
-                                <div><?= htmlspecialchars($error) ?></div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
+<div class="promo">Внутренний портал сотрудников · Гостиница «Аврора»</div>
 
-                    <form method="post" action="login.php">
-                        <div class="mb-3">
-                            <label for="login" class="form-label">Логин</label>
-                            <input type="text" class="form-control" id="login" name="login"
-                                   value="<?= htmlspecialchars($login) ?>"
-                                   data-testid="login-login" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Пароль</label>
-                            <input type="password" class="form-control" id="password" name="password"
-                                   data-testid="login-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100" data-testid="login-submit">Войти</button>
-                    </form>
-                </div>
-            </section>
+<main class="login-wrap">
+    <form class="login-card" method="post" action="login.php">
+        <h1>Аврора</h1>
+        <div class="sub">Вход в интранет</div>
+
+        <?php if (count($errors) > 0): ?>
+            <div class="alert">
+                <?php foreach ($errors as $error): ?>
+                    <div><?= htmlspecialchars($error) ?></div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="form-row">
+            <label for="login">Логин</label>
+            <input type="text" id="login" name="login"
+                   value="<?= htmlspecialchars($login) ?>"
+                   data-testid="login-login" required>
         </div>
-    </div>
+        <div class="form-row">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password"
+                   data-testid="login-password" required>
+        </div>
+        <button type="submit" class="btn" style="width:100%" data-testid="login-submit">Войти</button>
+    </form>
 </main>
+
 </body>
 </html>
