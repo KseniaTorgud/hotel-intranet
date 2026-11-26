@@ -1,9 +1,10 @@
 <?php
-// profile.php — профиль текущего сотрудника (базовый функционал из ТЗ)
+// profile.php профиль текущего сотрудника 
 require_once 'db.php';
 require_once 'includes/auth.php';
 
-// Достаём данные пользователя с названиями роли и отдела
+// Данные пользователя роли и отдела
+// left join для отдела чтобы если отдел не назначен пользователь не потерялся и вывелся
 $stmt = $pdo->prepare(
     'SELECT u.full_name, u.login, u.email, u.phone, u.created_at,
             r.name AS role, d.name AS department
@@ -19,24 +20,25 @@ $pageTitle = 'Профиль';
 require_once 'includes/header.php';
 ?>
 
-<h1 class="h3 mb-4">Мой профиль</h1>
+<div class="hero">
+    <small>Личный кабинет</small>
+    <h1>Мой профиль</h1>
+</div>
 
-<section class="card" style="max-width: 600px;">
-    <div class="card-body">
-        <h2 class="h4 card-title"><?= htmlspecialchars($user['full_name']) ?></h2>
-        <p class="text-muted">
-            <?= $user['role'] === 'admin' ? 'Администратор' : 'Сотрудник' ?>
-            <?php if ($user['department']): ?>
-                · отдел «<?= htmlspecialchars($user['department']) ?>»
-            <?php endif; ?>
-        </p>
-        <table class="table">
-            <tr><th>Логин</th>           <td><?= htmlspecialchars($user['login']) ?></td></tr>
-            <tr><th>Email</th>           <td><?= htmlspecialchars($user['email']) ?></td></tr>
-            <tr><th>Телефон</th>         <td><?= htmlspecialchars($user['phone'] ?? '—') ?></td></tr>
-            <tr><th>В системе с</th>     <td><?= date('d.m.Y', strtotime($user['created_at'])) ?></td></tr>
-        </table>
-    </div>
-</section>
+<div class="panel" style="max-width:640px;margin:0 auto">
+    <h2><?= htmlspecialchars($user['full_name']) ?></h2>
+    <p class="meta" style="margin:0 0 16px">
+        <?= $user['role'] === 'admin' ? 'Администратор' : 'Сотрудник' ?>
+        <?php if ($user['department']): ?>
+            · отдел «<?= htmlspecialchars($user['department']) ?>»
+        <?php endif; ?>
+    </p>
+    <table class="tbl">
+        <tr><th>Логин</th><td><?= htmlspecialchars($user['login']) ?></td></tr>
+        <tr><th>Email</th><td><?= htmlspecialchars($user['email']) ?></td></tr>
+        <tr><th>Телефон</th><td><?= htmlspecialchars($user['phone'] ?? '—') ?></td></tr>
+        <tr><th>В системе с</th><td><?= date('d.m.Y', strtotime($user['created_at'])) ?></td></tr>
+    </table>
+</div>
 
 <?php require_once 'includes/footer.php'; ?>
