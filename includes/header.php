@@ -16,7 +16,7 @@ $currentPage = basename($_SERVER['PHP_SELF']); // для подсветки ак
 
 <header>
     <div class="hrow container">
-        <!-- Кнопка-бургер видна только на мобильных -->
+        <!-- Кнопка только на мобильных -->
         <button class="burger" id="burger" aria-label="Меню">☰</button>
         <a class="logo" href="index.php">Аврора</a>
         <div class="hicons">
