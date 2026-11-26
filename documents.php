@@ -12,19 +12,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['add_doc'])) {
         requireAdmin();   // добавлять и удалять документы может только админ
 
-        $title       = trim($_POST['title'] ?? '');
-        $description = trim($_POST['description'] ?? '');
-        $filename    = null;   // если файл не прикрепили в базе будет NULL
+        $title= trim($_POST['title'] ?? '');
+        $description= trim($_POST['description'] ?? '');
+        $filename= null;   // если файл не прикрепили в базе будет NULL
 
         if ($title === '') {
-            $errors[] = 'Введите название документа';
+            $errors[]= 'Введите название документа';
         }
 
         //  Загрузка файла 
         if (!empty($_FILES['docfile']['name'])) {
             // Белый список расширений чтобы избежать появления вредоносногго скрипта
             $allowed = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'];
-            $ext = strtolower(pathinfo($_FILES['docfile']['name'], PATHINFO_EXTENSION));
+            $ext= strtolower(pathinfo($_FILES['docfile']['name'], PATHINFO_EXTENSION));
 
             if (!in_array($ext, $allowed)) {
                 $errors[] = 'Разрешены только файлы: ' . implode(', ', $allowed);
@@ -36,9 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (count($errors) === 0) {
-            $stmt = $pdo->prepare(
-                'INSERT INTO documents (title, description, filename, uploaded_by) VALUES (?, ?, ?, ?)'
-            );
+            $stmt = $pdo->prepare('INSERT INTO documents (title, description, filename, uploaded_by) VALUES (?, ?, ?, ?)');
             $stmt->execute([$title, $description ?: null, $filename, $_SESSION['user_id']]);
             header('Location: documents.php'); 
             exit;
@@ -61,16 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Список документов
 $docs = $pdo->query(
-    'SELECT d.id, d.title, d.description, d.filename, d.created_at, u.full_name AS author
-     FROM documents d
-     JOIN users u ON u.id = d.uploaded_by
-     ORDER BY d.created_at DESC'
-)->fetchAll();
-
+    'SELECT d.id, d.title, d.description, d.filename, d.created_at, u.full_name AS author FROM documents d JOIN users u ON u.id = d.uploaded_by ORDER BY d.created_at DESC')->fetchAll();
 $pageTitle = 'Документы';
 require_once 'includes/header.php';
 ?>
-
 <div class="hero">
     <small>Справочник</small>
     <h1>Документы</h1>

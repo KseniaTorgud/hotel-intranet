@@ -1,10 +1,17 @@
 <?php
-// footer.php подвал
+//footer.php подвал 
 ?>
 </main>
-<footer class="bg-light text-center text-muted py-3 mt-auto border-top">
-    <small>Интранет гостиницы «Аврора» — внутренний портал сотрудников</small>
+
+<footer class="site-footer">
+    ИНТРАНЕТ ГОСТИНИЦЫ «АВРОРА» · ВНУТРЕННИЙ ПОРТАЛ СОТРУДНИКОВ
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Мобильное меню
+document.getElementById('burger')?.addEventListener('click', () => {
+    document.getElementById('mainnav').classList.toggle('open');
+});
+</script>
 </body>
 </html>
