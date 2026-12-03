@@ -122,7 +122,7 @@ require_once 'includes/header.php';
             <h3>Уборка номера <?= htmlspecialchars($task['number']) ?></h3>
             <div class="tagrow">
                 <span class="ctag"><?= date('d.m.Y', strtotime($task['task_date'])) ?></span>
-                <span>👤 <?= htmlspecialchars($task['assignee_name']) ?></span>
+                <span> <?= htmlspecialchars($task['assignee_name']) ?></span>
                 <?php if ($isMine): ?><span class="ctag">Ваше задание</span><?php endif; ?>
             </div>
             <?php if ($task['note']): ?>

@@ -133,7 +133,7 @@ require_once 'includes/header.php';
                 <span class="ctag" <?= $req['priority'] === 'high' ? 'style="background:#f3e3e1;color:#a4453a"' : '' ?>>
                     Приоритет: <?= $priorityNames[$req['priority']] ?>
                 </span>
-                <span>👤 <?= $req['tech_name'] ? htmlspecialchars($req['tech_name']) : 'техник не назначен' ?></span>
+                <span> <?= $req['tech_name'] ? htmlspecialchars($req['tech_name']) : 'техник не назначен' ?></span>
             </div>
             <div class="meta">
                 Подал(а): <?= htmlspecialchars($req['author_name']) ?> ·

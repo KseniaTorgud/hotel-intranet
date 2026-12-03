@@ -1,0 +1,4 @@
+
+# Содержимое загрузок 
+uploads/*
+!uploads/.gitkeep

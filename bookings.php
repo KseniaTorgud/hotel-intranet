@@ -183,9 +183,9 @@ require_once 'includes/header.php';
         <div class="item-mid">
             <h3><?= htmlspecialchars($b['guest_name']) ?></h3>
             <div class="tagrow">
-                <span class="ctag">Номер <?= htmlspecialchars($b['number']) ?> · <?= $categoryNames[$b['category']] ?></span>
+                <span class="ctag">Номер <?= htmlspecialchars($b['number']) ?> · <?= $categoryNames[$b['category']] ?></span> <br>
                 <?php if ($b['guest_phone']): ?>
-                    <span>☎ <?= htmlspecialchars($b['guest_phone']) ?></span>
+                    <span> <?= htmlspecialchars($b['guest_phone']) ?></span>
                 <?php endif; ?>
             </div>
             <p>
