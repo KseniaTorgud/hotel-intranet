@@ -244,6 +244,11 @@ label { display: block; font-size: 13px; color: #948b7c; margin-bottom: 6px; }
     border-top: 1px solid #e7e0d2;
 }
 
+
+
+
+
+
 /* адаптивность */
 @media (max-width: 900px) {
     .burger { display: block; }
