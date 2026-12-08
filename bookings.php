@@ -37,6 +37,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($room['status'] !== 'free') {
                 $errors[] = 'Этот номер сейчас недоступен для бронирования';
             }
+            // нет ли активных броней на пересекающиеся даты
+            $stmt = $pdo->prepare(
+                'SELECT COUNT(*) FROM bookings
+                WHERE room_id = ? AND status = "active"
+                AND check_in < ? AND check_out > ?'
+            );
+            $stmt->execute([$roomId, $checkOut, $checkIn]);
+            if ($stmt->fetchColumn() > 0) {
+                $errors[] = 'На эти даты номер уже забронирован';
+            }
         }
 
         if (count($errors) === 0) {
