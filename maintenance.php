@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $roomId= (int) ($_POST['room_id'] ?? 0) ?: null;   //поломка не в номере
         $location= trim($_POST['location'] ?? '');
         $title= trim($_POST['title'] ?? '');
+        $description = trim($_POST['description'] ?? ''); 
         $priority= $_POST['priority'] ?? 'medium';
 
         if (!$roomId && $location === '') {
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $priority = 'medium';
         }
         if (count($errors) === 0) {
-            $stmt = $pdo->prepare('INSERT INTO maintenance_requests (room_id, location, title, priority, author_id) VALUES (?, ?, ?, ?, ?)');
+            $stmt = $pdo->prepare('INSERT INTO maintenance_requests (room_id, location, title, description, priority, author_id) VALUES (?, ?, ?, ?, ?, ?)');
             $stmt->execute([$roomId, $location ?: null, $title, $priority, $_SESSION['user_id']]);
             header('Location: maintenance.php');
             exit;
@@ -110,6 +111,10 @@ require_once 'includes/header.php';
                     <option value="high">Высокий</option>
                 </select>
             </div>
+            <div class="form-row" style="grid-column:1/-1">
+                <label>Подробности</label>
+                <textarea name="description" rows="3" placeholder="Смеситель течёт уже второй день, вода капает на пол"></textarea>
+            </div>
         </div>
         <button type="submit" name="add_request" class="btn" data-testid="req-submit">Подать заявку</button>
     </form>
@@ -129,6 +134,9 @@ require_once 'includes/header.php';
         </div>
         <div class="item-mid">
             <h3><?= htmlspecialchars($req['title']) ?></h3>
+            <?php if ($req['description'] !== ''): ?>
+                <p><?= htmlspecialchars($req['description']) ?></p>
+            <?php endif; ?>
             <div class="tagrow">
                 <span class="ctag" <?= $req['priority'] === 'high' ? 'style="background:#f3e3e1;color:#a4453a"' : '' ?>>
                     Приоритет: <?= $priorityNames[$req['priority']] ?>
